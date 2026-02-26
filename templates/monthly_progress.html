@@ -1,0 +1,34 @@
+{# Monthly Progress partial: include in dashboard right panel. Expects: calendar_rows, current_streak, longest_streak, month_name, prev_year, prev_month, next_year, next_month #}
+<div class="monthly-progress-section">
+    <div class="stat-label">Monthly Habit Progress</div>
+    <div class="streak-row">
+        <span class="streak-flame {% if current_streak > 10 %}streak-glow{% endif %}">🔥</span>
+        <span class="streak-text">Current Streak: <strong>{{ current_streak }}</strong> days</span>
+    </div>
+    {% if longest_streak %}
+    <div class="streak-longest">Longest: {{ longest_streak }} days</div>
+    {% endif %}
+    <div class="calendar-nav">
+        <a href="{{ url_for('month_view', year=prev_year, month=prev_month) }}" class="cal-arrow" aria-label="Previous month">‹</a>
+        <span class="cal-month">{{ month_name }}</span>
+        <a href="{{ url_for('month_view', year=next_year, month=next_month) }}" class="cal-arrow" aria-label="Next month">›</a>
+    </div>
+    <div class="cal-grid" role="grid">
+        <div class="cal-row cal-header">
+            <span class="cal-cell">Mon</span><span class="cal-cell">Tue</span><span class="cal-cell">Wed</span><span class="cal-cell">Thu</span><span class="cal-cell">Fri</span><span class="cal-cell">Sat</span><span class="cal-cell">Sun</span>
+        </div>
+        {% for row in calendar_rows %}
+        <div class="cal-row">
+            {% for cell in row %}
+            {% if cell.is_filler %}
+            <div class="cal-cell cal-day cal-filler" title="Other month"><span class="day-number">—</span></div>
+            {% else %}
+            <a href="{{ url_for('day_view', date_str=cell.date_str) }}" class="cal-cell cal-day cal-clickable {% if cell.is_today %}cal-today{% endif %} {% if cell.is_full %}cal-full{% endif %} {% if cell.base > 0 and cell.base < 100 %}cal-partial{% endif %} {% if cell.has_extra %}cal-extra{% endif %}" style="--pct: {{ cell.base }};" title="{{ cell.date_str }}: {{ cell.base }}/100{% if cell.has_extra %} (total {{ cell.total }}){% endif %}">
+                <span class="day-number">{{ cell.day_num }}</span>
+            </a>
+            {% endif %}
+            {% endfor %}
+        </div>
+        {% endfor %}
+    </div>
+</div>

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Power List {{ date_str }} · Apex One</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&family=Orbitron:wght@500&display=swap" rel="stylesheet">
+    <style>
+        :root { --bg: #020617; --accent: #38bdf8; --text: #e5e7eb; --muted: #6b7280; --success: #4ade80; --danger: #f87171; --border: rgba(148,163,184,0.3); }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { min-height: 100vh; font-family: "Space Grotesk", system-ui, sans-serif; background: radial-gradient(circle at top left, rgba(56,189,248,0.18), transparent 55%), var(--bg); color: var(--text); padding: 24px; }
+        .wrap { max-width: 560px; margin: 0 auto; }
+        .back { margin-bottom: 16px; }
+        .back a { color: var(--accent); text-decoration: none; font-size: 12px; }
+        h1 { font-family: Orbitron, sans-serif; font-size: 18px; letter-spacing: 0.12em; margin-bottom: 16px; color: var(--accent); }
+        .result-badge { display: inline-block; padding: 8px 16px; border-radius: 12px; font-weight: 600; font-size: 14px; margin-bottom: 20px; }
+        .result-badge.win { background: rgba(74,222,128,0.2); color: var(--success); }
+        .result-badge.loss { background: rgba(248,113,113,0.2); color: var(--danger); }
+        .result-badge.none { background: rgba(71,85,105,0.4); color: var(--muted); }
+        .power-items { list-style: none; padding: 0; margin: 0; }
+        .power-items li { display: flex; align-items: center; gap: 12px; padding: 12px 14px; margin-bottom: 8px; border-radius: 12px; border: 1px solid var(--border); background: rgba(15,23,42,0.8); }
+        .power-items li.done { border-color: rgba(74,222,128,0.4); background: rgba(34,197,94,0.1); }
+        .power-items .check { width: 20px; height: 20px; border-radius: 50%; background: rgba(71,85,105,0.8); flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 11px; color: #020617; }
+        .power-items li.done .check { background: var(--success); }
+        .power-items .text { flex: 1; font-size: 13px; }
+        .power-items .habit { font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+    </style>
+</head>
+<body>
+<div class="wrap">
+    <div class="back"><a href="{{ url_for('power_list_progress') }}">← Power List Progress</a></div>
+    <h1>{{ date_str }}</h1>
+    {% if result %}
+    <div class="result-badge {{ result|lower }}">{{ result }}</div>
+    {% else %}
+    <div class="result-badge none">Not set</div>
+    {% endif %}
+    {% if power_day and power_day.get('items') %}
+    <ul class="power-items">
+        {% for item in power_day.get('items', []) %}
+        <li class="{{ 'done' if item.get('completed') else '' }}">
+            <span class="check">{% if item.get('completed') %}✓{% endif %}</span>
+            <span class="text">{{ item.get('text', '') }}</span>
+            {% if item.get('habit_formed') %}<span class="habit">Habit Formed</span>{% endif %}
+        </li>
+        {% endfor %}
+    </ul>
+    {% else %}
+    <p style="color: var(--muted); font-size: 13px;">No Power List for this day.</p>
+    {% endif %}
+</div>
+</body>
+</html>

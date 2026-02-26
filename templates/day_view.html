@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Day {{ date_str }} · Apex One</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&family=Orbitron:wght@500&display=swap" rel="stylesheet">
+    <style>
+        :root { --bg: #020617; --accent: #22d3ee; --accent-strong: #38bdf8; --text: #e5e7eb; --muted: #6b7280; --success: #4ade80; --border: rgba(148,163,184,0.3); }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { min-height: 100vh; font-family: "Space Grotesk", system-ui, sans-serif; background: radial-gradient(circle at top left, rgba(56,189,248,0.18), transparent 55%), var(--bg); color: var(--text); padding: 24px; }
+        .wrap { max-width: 640px; margin: 0 auto; }
+        .back { margin-bottom: 16px; }
+        .back a { color: var(--accent-strong); text-decoration: none; font-size: 12px; }
+        .back a:hover { text-decoration: underline; }
+        h1 { font-family: Orbitron, sans-serif; font-size: 18px; letter-spacing: 0.12em; margin-bottom: 16px; color: var(--accent-strong); }
+        .scores { display: flex; gap: 24px; margin-bottom: 20px; flex-wrap: wrap; }
+        .score-box { padding: 12px 16px; border-radius: 12px; border: 1px solid var(--border); background: rgba(15,23,42,0.9); }
+        .score-box .label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.16em; color: var(--muted); }
+        .score-box .value { font-size: 22px; font-weight: 600; color: var(--success); }
+        .stats-row { display: flex; gap: 12px; margin-bottom: 16px; font-size: 12px; color: var(--muted); }
+        .task-list { display: flex; flex-direction: column; gap: 8px; }
+        .task-card { padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border); background: rgba(15,23,42,0.9); font-size: 13px; }
+        .task-card .name { font-weight: 500; margin-bottom: 4px; }
+        .task-card .meta { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+        .task-card .progress { font-size: 12px; color: var(--success); }
+        .task-card.skipped .name { text-decoration: line-through; opacity: 0.8; }
+    </style>
+</head>
+<body>
+<div class="wrap">
+    <div class="back"><a href="{{ url_for('month_view', year=display_year, month=display_month) }}">← Dashboard</a></div>
+    <h1>{{ date_str }}</h1>
+    <div class="scores">
+        <div class="score-box">
+            <div class="label">Base Score</div>
+            <div class="value">{{ base_score }}/100</div>
+        </div>
+        {% if total_score > 100 %}
+        <div class="score-box">
+            <div class="label">Total Score</div>
+            <div class="value">{{ total_score }}</div>
+        </div>
+        {% endif %}
+    </div>
+    <div class="stats-row">
+        Active: {{ stats.active_count }} · Completed: {{ stats.completed_count }} · Skipped: {{ stats.skipped_count }} · Missed high: {{ stats.missed_high_count }}
+    </div>
+    <div class="task-list">
+        {% for t in tasks_for_day %}
+        <div class="task-card {% if t.skipped %}skipped{% endif %}">
+            <div class="name">{{ t.name }}</div>
+            <div class="meta">{{ t.group_name }} · {{ t.priority }} priority</div>
+            <div class="progress">{{ t.progress | round(0) }} / {{ t.goal | round(0) }} {% if t.completed %}✓{% elif t.skipped %}Skipped{% else %}—{% endif %}</div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+</body>
+</html>

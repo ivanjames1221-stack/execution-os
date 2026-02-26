@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Apex One · History</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 24px;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: radial-gradient(circle at top left, rgba(56,189,248,0.25), transparent 55%), #020617;
+            color: #e5e7eb;
+        }
+        .wrap {
+            max-width: 960px;
+            margin: 0 auto;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 24px;
+        }
+        .title {
+            font-size: 20px;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+        }
+        .calendar-strip {
+            display: flex;
+            gap: 6px;
+            overflow-x: auto;
+            padding: 10px 4px;
+            border-radius: 14px;
+            border: 1px solid rgba(148,163,184,0.35);
+            background: radial-gradient(circle at top left, rgba(15,23,42,0.95), rgba(15,23,42,0.98));
+        }
+        .day-cell {
+            flex: 0 0 24px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            cursor: pointer;
+            position: relative;
+        }
+        .day-cell span {
+            position: relative;
+            z-index: 1;
+        }
+        .day-green { background: #16a34a; }
+        .day-yellow { background: #eab308; color: #111827; }
+        .day-gray { background: #4b5563; }
+        .day-red { background: #b91c1c; }
+        .day-none { background: #020617; border: 1px solid rgba(55,65,81,0.8); }
+        .day-today {
+            box-shadow: 0 0 0 2px #22d3ee;
+        }
+        .legend {
+            display: flex;
+            gap: 12px;
+            font-size: 11px;
+            color: #9ca3af;
+            margin-top: 10px;
+        }
+        .legend-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .legend-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 999px;
+        }
+        .details {
+            margin-top: 20px;
+            padding: 14px;
+            border-radius: 14px;
+            border: 1px solid rgba(148,163,184,0.35);
+            background: radial-gradient(circle at top left, rgba(15,23,42,0.96), rgba(15,23,42,0.98));
+            font-size: 12px;
+        }
+        .task-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 4px 0;
+            border-bottom: 1px dashed rgba(55,65,81,0.8);
+        }
+        .task-row:last-child {
+            border-bottom: none;
+        }
+        .status-pill {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+        }
+    </style>
+</head>
+<body>
+<div class="wrap">
+    <div class="header">
+        <div class="title">History · Last 30 Days</div>
+        <div style="font-size:12px; color:#9ca3af;">Apex One</div>
+    </div>
+    <div class="calendar-strip">
+        {% for day in days %}
+            <div class="day-cell day-{{ day.status }} {% if day.is_today %}day-today{% endif %}" onclick="window.location='?date={{ day.date }}'">
+                <span>{{ day.label }}</span>
+            </div>
+        {% endfor %}
+    </div>
+    <div class="legend">
+        <div class="legend-item"><span class="legend-dot" style="background:#16a34a;"></span><span>Completed</span></div>
+        <div class="legend-item"><span class="legend-dot" style="background:#eab308;"></span><span>Partial</span></div>
+        <div class="legend-item"><span class="legend-dot" style="background:#4b5563;"></span><span>Skipped</span></div>
+        <div class="legend-item"><span class="legend-dot" style="background:#b91c1c;"></span><span>Missed high-impact</span></div>
+    </div>
+    <div class="details">
+        <div style="margin-bottom:8px; font-size:13px;">Details for {{ selected_date }}</div>
+        {% if detail_tasks %}
+            {% for t in detail_tasks %}
+                <div class="task-row">
+                    <div>
+                        <div>{{ t.name }}</div>
+                        <div style="color:#9ca3af; font-size:11px;">{{ t.progress }}/{{ t.goal }} · {{ t.impact }} impact</div>
+                    </div>
+                    <div class="status-pill">
+                        {{ t.status }}
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <div style="color:#9ca3af;">No task activity recorded for this day.</div>
+        {% endif %}
+    </div>
+</div>
+</body>
+</html>
+
